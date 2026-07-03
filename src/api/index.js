@@ -5,8 +5,12 @@ function normalizeToken(token) {
   return token.startsWith('Bearer ') ? token.slice(7).trim() : token.trim()
 }
 
+const BASE_URL = import.meta.env.PROD
+  ? 'https://snake-game-backend-skxu.onrender.com/api'
+  : '/api'
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 })
 
