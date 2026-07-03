@@ -1,8 +1,15 @@
 <template>
-  <div class="page login-bg">
+  <div class="page">
     <div class="page-overlay">
-      <h1 class="page-title">{{ isRegister ? '注册' : '登录' }}</h1>
-      <form class="login-form" @submit.prevent="handleSubmit">
+      <!-- CSS-only snake icon -->
+      <div class="snake-icon"></div>
+
+      <h1 class="page-title">{{ isRegister ? '创建账号' : '欢迎回来' }}</h1>
+      <p class="welcome-text">
+        {{ isRegister ? '加入贪吃蛇大作战' : '登录以继续游戏' }}
+      </p>
+
+      <form class="login-card" @submit.prevent="handleSubmit">
         <div class="form-group">
           <label for="username">用户名</label>
           <input
@@ -11,7 +18,7 @@
             type="text"
             maxlength="20"
             autocomplete="username"
-            placeholder="请输入用户名"
+            placeholder="输入用户名"
           />
         </div>
         <div class="form-group">
@@ -22,21 +29,20 @@
             type="password"
             maxlength="20"
             autocomplete="current-password"
-            placeholder="请输入密码"
+            placeholder="输入密码"
           />
         </div>
-        <p class="message">{{ message }}</p>
+
+        <p v-if="message && !isSuccessMsg" class="form-message error">{{ message }}</p>
+        <p v-else-if="message" class="form-message success">{{ message }}</p>
+        <p v-else class="form-message"></p>
+
         <div class="form-actions">
-          <button type="submit" class="menu-btn green" style="width: 100%">
-            {{ isRegister ? '注册' : '登录' }}
+          <button type="submit" class="menu-btn green" :disabled="loading">
+            {{ loading ? '处理中...' : (isRegister ? '注册' : '登录') }}
           </button>
-          <button
-            type="button"
-            class="menu-btn blue"
-            style="width: 100%"
-            @click="toggleMode"
-          >
-            {{ isRegister ? '返回登录' : '注册新账号' }}
+          <button type="button" class="menu-btn cyan" @click="toggleMode">
+            {{ isRegister ? '已有账号？去登录' : '没有账号？去注册' }}
           </button>
         </div>
       </form>
@@ -45,7 +51,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
@@ -57,6 +63,8 @@ const password = ref('')
 const isRegister = ref(false)
 const message = ref('')
 const loading = ref(false)
+
+const isSuccessMsg = computed(() => message.value.includes('成功'))
 
 function toggleMode() {
   isRegister.value = !isRegister.value

@@ -1,14 +1,18 @@
 <template>
-  <div class="page home-bg">
+  <div class="page">
     <div class="page-overlay">
+      <!-- CSS-only snake icon -->
+      <div class="snake-icon"></div>
+
       <h1 class="page-title">贪吃蛇大作战</h1>
       <p v-if="auth.user" class="welcome-text">
-        欢迎，{{ auth.user.username }}！
+        欢迎回来，{{ auth.user.username }}
       </p>
+
       <div class="menu-buttons">
         <MenuButton label="开始游戏" color="green" @click="router.push('/mode-select')" />
-        <MenuButton label="排行榜" color="yellow" @click="router.push('/leaderboard')" />
-        <MenuButton label="退出登录" color="magenta" @click="handleLogout" />
+        <MenuButton label="排行榜" color="gold" @click="router.push('/leaderboard')" />
+        <MenuButton label="退出登录" color="violet" @click="handleLogout" />
       </div>
     </div>
   </div>

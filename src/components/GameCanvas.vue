@@ -45,8 +45,8 @@
           </template>
         </p>
         <div class="menu-buttons">
-          <MenuButton label="返回主页" color="green" @click="emit('back-home')" />
-          <MenuButton label="再来一局" color="blue" @click="restart" />
+          <MenuButton label="再来一局" color="green" @click="restart" />
+          <MenuButton label="返回主页" color="cyan" @click="emit('back-home')" />
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="page" style="background: #111; min-height: 100vh">
+  <div class="page" style="padding: 0; justify-content: flex-start">
     <GameCanvas
       :mode="mode"
       :difficulty="difficulty"

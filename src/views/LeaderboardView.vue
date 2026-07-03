@@ -1,8 +1,8 @@
 <template>
-  <div class="page leaderboard-bg">
+  <div class="page">
     <div class="page-overlay">
       <h1 class="page-title">排行榜</h1>
-      <div class="leaderboard-table">
+      <div class="leaderboard-card">
         <table v-if="leaderboard.length">
           <thead>
             <tr>
@@ -19,7 +19,7 @@
             </tr>
           </tbody>
         </table>
-        <p v-else class="empty-text">暂无记录</p>
+        <p v-else class="leaderboard-empty">暂无记录</p>
       </div>
       <div class="menu-buttons" style="margin-top: 32px">
         <MenuButton label="返回主页" color="green" @click="router.push('/')" />
