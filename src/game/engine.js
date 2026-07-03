@@ -8,6 +8,7 @@ import {
 } from './snake.js'
 import { Food, FOOD_TYPES, getOccupiedPositions, loadFoodImages } from './food.js'
 import { submitScore } from '../api'
+import { simpleAI, mediumAI, hardAI } from './ai.js'
 
 export const BASE_INTERVAL = 0.2
 export const MATCH_DURATION = 120 // 2 minutes
@@ -15,55 +16,31 @@ export const MATCH_DURATION = 120 // 2 minutes
 // ── AI difficulty config ──
 const AI_CONFIG = {
   easy: {
-    speedMultiplier: 1.5,    // slower
-    randomness: 0.3,         // 30% random
+    speedMultiplier: 1.5,
     label: '简单',
   },
   medium: {
     speedMultiplier: 1.0,
-    randomness: 0.15,        // 15% random
     label: '中等',
   },
   hard: {
-    speedMultiplier: 0.7,    // faster
-    randomness: 0.05,        // 5% random
+    speedMultiplier: 0.7,
     label: '困难',
   },
 }
 
-// ── AI direction picker ──
-function aiDirection(snake, foodPos, randomness) {
-  const [hx, hy] = snake.body[0]
-  const [fx, fy] = foodPos
-  const [dx, dy] = snake.direction
-
-  const dirs = []
-  if (dy === 0) { dirs.push([0, -CELL_SIZE], [0, CELL_SIZE]) }
-  if (dx === 0) { dirs.push([-CELL_SIZE, 0], [CELL_SIZE, 0]) }
-
-  // Filter unsafe moves
-  const safe = dirs.filter(([ndx, ndy]) => {
-    const nx = hx + ndx
-    const ny = hy + ndy
-    if (nx < 0 || nx >= CANVAS_WIDTH || ny < 0 || ny >= CANVAS_HEIGHT) return false
-    const bodyWithoutTail = snake.body.slice(0, -1)
-    return !bodyWithoutTail.some(([bx, by]) => bx === nx && by === ny)
-  })
-
-  if (safe.length === 0) return null
-
-  // Random move?
-  if (Math.random() < randomness) {
-    return safe[Math.floor(Math.random() * safe.length)]
+// ── AI direction picker — delegates to per-difficulty algorithm ──
+function aiDirection(snake, foodPos, playerBody, difficulty) {
+  switch (difficulty) {
+    case 'easy':
+      return simpleAI(snake, foodPos, playerBody)
+    case 'medium':
+      return mediumAI(snake, foodPos, playerBody)
+    case 'hard':
+      return hardAI(snake, foodPos, playerBody)
+    default:
+      return mediumAI(snake, foodPos, playerBody)
   }
-
-  // Greedy: closest to food
-  safe.sort((a, b) => {
-    const da = Math.abs(hx + a[0] - fx) + Math.abs(hy + a[1] - fy)
-    const db = Math.abs(hx + b[0] - fx) + Math.abs(hy + b[1] - fy)
-    return da - db
-  })
-  return safe[0]
 }
 
 // ── Engine ──
@@ -255,8 +232,12 @@ export class GameEngine {
 
     // AI logic
     if (this.mode === 'ai' && this.snake2 && !this.snake2Dead) {
-      const cfg = AI_CONFIG[this.difficulty]
-      const newDir = aiDirection(this.snake2, this.food.position, cfg.randomness)
+      const newDir = aiDirection(
+        this.snake2,
+        this.food.position,
+        this.snake1.body,
+        this.difficulty,
+      )
       if (newDir) {
         this.snake2.nextDirection = newDir
       }
